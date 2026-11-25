@@ -62,11 +62,16 @@ This entry point governs safety, selection, accounting, and newer helper usage.
   name any unresolved/inaccessible/budget-limited share instead of claiming a
   complete answer. A narrow request stays within its selected folders.
 - For ordinary macOS discovery (including dry-run), read **macOS committed
-  discovery** in the reference and run the verified Python adapter instead of
-  inventing per-run filesystem/process scripts. That adapter covers known
-  cache/runtime scopes, not overall disk-usage attribution; complement it with
-  the reference's scoped top-consumer pass and applicable existing metadata tools.
-  Use available tools for the audit rather than turning routine discovery into
+  discovery** in the reference and run the verified Python adapter once under a
+  hard external 60-second timeout instead of inventing per-run filesystem/process
+  scripts. Its internal time budget is cooperative, not a wall-clock guarantee;
+  stop only the invocation's owned processes. If it times out or yields no
+  evidence, mark its categories unknown and continue with independent bounded
+  native checks where practical. Do not rerun it or build supervision
+  infrastructure during routine cleanup. That adapter covers known cache/runtime
+  scopes, not overall disk-usage attribution; complement it with the reference's
+  scoped top-consumer pass and applicable existing metadata tools. Use available
+  tools for the audit rather than turning routine discovery into
   helper-development/install loops. Its inventory is not a cleanup plan; missing
   Python, incomplete ownership or an access denial is not a fallback grant.
 - `--dry-run` stops after the report. `--structured-preview` uses committed

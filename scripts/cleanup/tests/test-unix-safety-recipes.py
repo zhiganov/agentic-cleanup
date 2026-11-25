@@ -97,6 +97,14 @@ class UnixSafetyRecipes(unittest.TestCase):
         self.assertIn("live dependency, not a selectable app-cache target", compact(recipe))
         self.assertIn("does not override liveness protection", compact(recipe))
 
+    def test_macos_timeout_stops_owned_processes_and_uses_native_fallback(self):
+        instructions = compact(TEXT["entry"] + "\n" + TEXT["workflow"] + "\n" + TEXT["guidance"])
+        for phrase in ("hard external 60-second", "cooperative", "owned processes",
+                       "categories unknown", "independent bounded native", "do not rerun"):
+            self.assertIn(phrase, instructions)
+        self.assertIn("merely backgrounds the job is not a hard limit", instructions)
+        self.assertIn("never signal unrelated apps or agents", instructions)
+
     def test_agent_history_is_not_a_debris_target(self):
         workflow = TEXT["workflow"]
         debris = section(workflow, "#### Category: Claude Code Debris", "#### Category: Downloaded Model Caches")

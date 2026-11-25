@@ -319,6 +319,17 @@ python3 "$CLEANUP_CONTRACTS/macos_scan.py" --cwd "$PWD" \
   --output "<physical-private-run-directory>/macos-discovery.json"
 ```
 
+Enforce a hard external 60-second wall-clock limit around that invocation. The
+`--max-seconds` budget is cooperative and can overrun during a blocked
+filesystem operation; a tool timeout that merely backgrounds the job is not a
+hard limit. Stop only this invocation's owned processes and verify they have
+exited; never signal unrelated apps or agents. If it times out or produces no
+evidence, abandon the adapter for this run, mark its categories unknown and use
+the applicable category recipes as independent bounded native checks. Do not
+repeat the full adapter or develop a supervisor during routine cleanup. This
+fallback is discovery only: it does not bypass ownership evidence or authorize
+deletion.
+
 The entry point resolves the outermost workspace marker excluding home, reports
 a passed nearer marker, and rejects home/root fallbacks for workspace categories.
 It uses the existing `file_audit.py` POSIX descriptor scopes and allocation methods,
@@ -529,9 +540,12 @@ indexed-drive census.
 On macOS, run the committed adapter once for its covered cache/runtime scopes.
 It does not satisfy overall top-consumer attribution by itself: retain the
 scoped native outlier pass and relevant existing file-audit tools. Dispatch
-uncovered tool-native categories separately. Do not duplicate the same category
-walks with ad-hoc scripts or silently replace the user's storage question with
-helper development or small-cache maintenance.
+uncovered tool-native categories separately. If the adapter is stopped or
+produces no evidence, do not treat its categories as scanned: use their
+applicable recipes as independent bounded checks without repeating completed
+walks. Do not duplicate the same category walks with ad-hoc scripts or silently
+replace the user's storage question with helper development or small-cache
+maintenance.
 
 Scan all applicable categories below **in a single batch of parallel tool calls** — one Bash invocation per category, all dispatched in the same assistant turn. This is dramatically faster than sequential scanning (a 30-second category and a 5-second category finish in 30 seconds total, not 35). Skip categories that don't apply to the current platform or where required tools are missing.
 
