@@ -298,7 +298,15 @@ If `$WORKSPACE_SCOPED` is 0, skip the node_modules and Build Artifacts categorie
 For ordinary macOS `/cleanup`, including `--dry-run`, use the verified installed
 or source `scripts/cleanup/macos_scan.py` once. This replaces improvised cache,
 application, runtime and workspace traversal; it does not replace a narrow
-personal-folder audit or the Windows structured preview. Require an existing
+personal-folder audit, overall storage attribution or the Windows structured preview.
+It is evidence for known cache/runtime scopes, not the whole outlier pass.
+Use the bounded native top-consumer drill-down described under Step 2.5 to
+identify major unexplained usage within the requested scope; use existing
+metadata helpers for relevant file audits. A Storage category is not necessarily
+a same-named folder. Do not substitute a small-cache report for an explanation
+of the user's major storage consumers, or make new helper development a routine
+audit prerequisite. Preserve permission, cloud, budget and deletion boundaries.
+Require an existing
 Python 3.10+ (`command -v python3`); if unavailable, stop and report the dependency.
 Never install Python or fall back to a newly invented scanner implicitly.
 
@@ -326,7 +334,9 @@ families/current/newest selectors, pnpm generation siblings, and scoped workspac
 dependency/build directories. Application names come from bounded bundle plist
 metadata. Current/newest/live/unknown-version runtimes stay protected; incomplete
 pin/update ownership keeps older versions review-only. Homebrew remains manual-only.
-Do not run duplicate filesystem scans for these items. Supplement only uncovered
+Do not run duplicate category scans for the same cache/runtime evidence.
+Uncovered top-consumer attribution and relevant individual-file/application
+inventories still need their scoped read-only pass. Supplement uncovered
 tool-native categories such as Docker using their applicable existing recipes.
 
 Process/open-path and static Claude/OpenCode V2 registration evidence are
@@ -516,9 +526,12 @@ indexed-drive census.
 
 ### Step 3: Scan All Categories
 
-On macOS, first use the single committed discovery adapter above. Dispatch only
-uncovered tool-native categories separately; do not repeat its filesystem walks
-with parallel ad-hoc category scripts.
+On macOS, run the committed adapter once for its covered cache/runtime scopes.
+It does not satisfy overall top-consumer attribution by itself: retain the
+scoped native outlier pass and relevant existing file-audit tools. Dispatch
+uncovered tool-native categories separately. Do not duplicate the same category
+walks with ad-hoc scripts or silently replace the user's storage question with
+helper development or small-cache maintenance.
 
 Scan all applicable categories below **in a single batch of parallel tool calls** — one Bash invocation per category, all dispatched in the same assistant turn. This is dramatically faster than sequential scanning (a 30-second category and a 5-second category finish in 30 seconds total, not 35). Skip categories that don't apply to the current platform or where required tools are missing.
 

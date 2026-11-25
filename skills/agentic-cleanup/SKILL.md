@@ -53,13 +53,22 @@ This entry point governs safety, selection, accounting, and newer helper usage.
 - Measure a scan baseline and get a refreshed process census. Recognized runtime
   count is not exact session attribution. Zero recognized OpenCode processes
   does not prove absence; report the census's limitations.
-- Ordinary cleanup uses whole-drive indexed evidence when available, otherwise
-  bounded top-consumer discovery plus applicable category recipes. A narrow
-  personal-folder request uses only its selected folders, not a forced drive scan.
+- Ordinary cleanup starts by identifying the major storage consumers within the
+  requested scope: use indexed evidence when available, otherwise bounded native
+  top-consumer drill-down. Distinguish large folders, individual files and app
+  bundles; do not assume a Storage category is a literal folder. Curated cache
+  recipes supplement this attribution, never replace it. Do not prioritize small
+  cache actions while the user's much larger reported usage remains unexplained;
+  name any unresolved/inaccessible/budget-limited share instead of claiming a
+  complete answer. A narrow request stays within its selected folders.
 - For ordinary macOS discovery (including dry-run), read **macOS committed
   discovery** in the reference and run the verified Python adapter instead of
-  inventing per-run filesystem/process scripts. Its read-only inventory is not a
-  cleanup plan; missing Python or incomplete ownership is not a fallback grant.
+  inventing per-run filesystem/process scripts. That adapter covers known
+  cache/runtime scopes, not overall disk-usage attribution; complement it with
+  the reference's scoped top-consumer pass and applicable existing metadata tools.
+  Use available tools for the audit rather than turning routine discovery into
+  helper-development/install loops. Its inventory is not a cleanup plan; missing
+  Python, incomplete ownership or an access denial is not a fallback grant.
 - `--dry-run` stops after the report. `--structured-preview` uses committed
   `scan.ps1` plus `render-scan.ps1` (PowerShell 7), then stops without a plan.
 
