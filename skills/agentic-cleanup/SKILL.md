@@ -180,6 +180,9 @@ Retain exact paths in private evidence; share only the metadata the user request
 - Browser/app caches require the owner to be closed. Preserve roots for contents-
   only actions, refresh owner/process and live-path checks before execution, and
   leave uncertain owners review-only. Incomplete evidence stays review-only.
+  Before offering a cache root, inspect its immediate scope: a cache-named parent
+  containing profiles, sessions, credentials or settings is not itself a safe
+  contents-only target. Offer only independently verified cache-only scopes.
   Open or locked files can still be unlinked on Unix; locks are not a safety veto.
   Report access failures/partial results and
   never retry harder by killing holders or changing permissions.
