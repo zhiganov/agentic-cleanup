@@ -69,6 +69,11 @@ This entry point governs safety, selection, accounting, and newer helper usage.
   Use available tools for the audit rather than turning routine discovery into
   helper-development/install loops. Its inventory is not a cleanup plan; missing
   Python, incomplete ownership or an access denial is not a fallback grant.
+- For ordinary Windows discovery (including dry-run), read **Windows storage
+  footprint and growth**. Reuse the current WizTree export to report material
+  storage outside the cleanup menu, including protected and system-managed
+  data. File modification dates describe today's footprint; compare matched
+  snapshots to measure change. The report is informational and adds no targets.
 - `--dry-run` stops after the report. `--structured-preview` uses committed
   `scan.ps1` plus `render-scan.ps1` (PowerShell 7), then stops without a plan.
 

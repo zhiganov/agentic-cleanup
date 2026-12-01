@@ -9,6 +9,7 @@ examples if they differ.
 - Helper scripts / integrity and workspace resolution
 - Step 1–2.5: platform detection and indexed discovery
 - macOS committed discovery (ordinary scans, including dry-run)
+- Windows storage footprint and growth (ordinary scans, including dry-run)
 - First-scan runtime and cache inventory (before the ordinary report)
 - Step 3: Cross-platform categories
 - Step 3: Windows-only categories
@@ -115,7 +116,7 @@ if [ "$CLEANUP_ROOT" = "$agentic_data" ]; then
     cleanup.md
     skills/agentic-cleanup/SKILL.md
     skills/agentic-cleanup/references/workflow.md
-    scripts/windows/cleanup/{wt_lookup.py,find_targets.py,find_outliers.py,file_audit.py,path_evidence.ps1,windows_maintenance.ps1,maintenance.ps1,assert_list.py,live_paths.ps1,registered_mcp.ps1,diskspace.ps1,run_wiztree.ps1,squirrel.ps1,appdata_orphans.ps1,winsdk.ps1,vs_orphans.ps1,scrub.ps1,scan.ps1,execute-plan.ps1,README.md}
+    scripts/windows/cleanup/{wt_lookup.py,find_targets.py,find_outliers.py,storage_growth.py,file_audit.py,path_evidence.ps1,windows_maintenance.ps1,maintenance.ps1,assert_list.py,live_paths.ps1,registered_mcp.ps1,diskspace.ps1,run_wiztree.ps1,squirrel.ps1,appdata_orphans.ps1,winsdk.ps1,vs_orphans.ps1,scrub.ps1,scan.ps1,execute-plan.ps1,README.md}
     scripts/cleanup/{Cleanup.Contracts.psm1,build-plan.ps1,validate-plan.ps1,render-scan.ps1,render-result.ps1,macos_scan.py,macos_ownership.py,macos_report.py,README.md,schemas/scan.schema.json,schemas/plan.schema.json,schemas/result.schema.json,policies/windows.v1.json}
   )
   [ "$(wc -l < "$manifest" | tr -d ' ')" -eq "${#manifest_paths[@]}" ] || \
@@ -171,6 +172,7 @@ validation are safety gates, not a reason to maintain duplicate implementations.
 | `wt_lookup.py <csv>` | Size lookup — pipe Windows paths on stdin → `sizeMB\|path` |
 | `find_targets.py <csv> <workspace_root>` | Top-level `node_modules` (≥10 MB) + `.next`/`.turbo`/`.parcel-cache`/`.vite` dirs under the workspace |
 | `find_outliers.py <csv> [--minimum-mb 100]` | Read-only, non-overlapping whole-drive hotspots; suppresses `hiberfil.sys` |
+| `storage_growth.py <csv> [--captured-at <time>]` | Read-only footprint and file recency by storage group; can compare two comparable exports |
 | `diskspace.ps1 [drive]` | `free total pct` in GB (default = system drive) |
 | `run_wiztree.ps1 -WizTree <exe> -OutCsv <winpath>` | Elevated WizTree MFT export (one UAC) |
 | `squirrel.ps1` | Discover Squirrel old `app-*` versions |
@@ -522,7 +524,60 @@ drill into material branches until the source is recognizable. On macOS/Linux,
 apply the same bounded drill-down with `du -x -d 1` (or `du -x --max-depth=1`)
 starting from `/`, the home directory, the workspace, and the platform cache
 roots. Record that this is a scoped approximation rather than a complete
-indexed-drive census.
+  indexed-drive census.
+
+### Windows storage footprint and growth
+
+For ordinary Windows cleanup and `--dry-run`, use the same verified single-volume
+WizTree CSV as the outlier scan. Do not export the drive a second time. Use an
+existing Python 3.10+ and the verified `storage_growth.py`. Pass the observed
+scan time in the local time zone used by the export; omit `--captured-at` if it
+is unknown. Do not substitute the CSV's copy time or the current clock for the
+scan time of an older index.
+
+```bash
+python "$CLEANUP_SCRIPTS/storage_growth.py" "$csv" \
+  --captured-at "$capture_local" > "$run_scratch/storage-footprint.json"
+```
+
+Summarize material groups in a separate **Storage footprint and growth** section
+of the first report, outside the numbered and expanded-audit menus. Use the
+same materiality threshold for footprint or change, and disclose any omissions.
+Show present logical size and indexed allocation where available. If the time is
+known, show the current sizes of files last modified in the past 30 days and
+31–90 days ago; call out unknown dates and missing allocation where material.
+Directory rows are excluded to avoid counting their children twice. The export
+does not establish file identity: logical and allocated sums can count the same
+hardlinked data more than once and are not figures for disk usage or recovery.
+Report invalid rows or unavailable coverage. Grouping recognizes common paths;
+custom locations can land in the review-only remainder.
+
+A single snapshot cannot show bytes written, net growth, or the cause of a drop
+in free space. If a user-provided earlier export is known to cover the same
+machine, volume, scope and export settings, add
+`--previous "$prior_csv" --previous-captured-at "$prior_capture_local"`.
+Report the signed **change in indexed logical footprint** by group, separately
+from recency and any before/after free-space observations. A matching drive
+letter alone does not establish comparability. Without a comparable baseline,
+state that growth is unknown. Prefer small aggregate records over raw exports
+when sharing findings; do not retain a new drive export beyond this run unless
+the user requests it.
+
+Use the classifications to explain what is taking space and what can be reviewed:
+
+| Group | Appropriate follow-up |
+|-------|-----------------------|
+| Windows components, servicing, and packaged apps | Use Windows Storage or the guarded component analysis in the Windows recipes. The component store's size and package count do not establish recovery. |
+| System Volume Information | Review System Protection and shadow-copy usage through Windows. File sizes in this directory do not confirm how much belongs to restore points or could be reclaimed. |
+| Browser installations and updater payloads | Use the owner's update or repair mechanism. Browser profile sizes include user state and remain review-only; exact cache cleanup uses the existing recipe. |
+| Claude Code project/file history, Codex history, and OpenCode or other agent state | Report folder/database sizes without opening their contents. Keep conversation logs, edit history, current runtimes and live databases protected. Review retention or export options separately. Exact older runtime candidates still need the separate runtime inventory and its eligibility gates. |
+| Other AppData and indexed files | Use the existing bounded outlier drill-down for material unknowns. A large group is not permission to delete it. |
+
+If there is no usable index or supported Python, keep the existing bounded
+Windows top-consumer fallback. Report any already-measured footprint and say
+indexed recency and historical change are unavailable. The release integrity
+check still applies. Do not broaden a narrow audit or `--structured-preview`
+into a whole-drive scan.
 
 ### Step 3: Scan All Categories
 
