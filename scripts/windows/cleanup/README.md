@@ -20,6 +20,7 @@ hardcode a `/tmp/...` path inside a script.
 | `find_targets.py` | `python find_targets.py <csv> <workspace_root>` | Top-level `node_modules` (≥10 MB) + `.next`/`.turbo`/`.parcel-cache`/`.vite` dirs |
 | `find_outliers.py` | `python find_outliers.py <csv> [--minimum-mb 100] [--limit 100]` | Read-only, non-overlapping whole-drive hotspots for classification; never emits `hiberfil.sys` |
 | `find_outliers.py --files --json` | Add to the CSV command | Independent nested-file report, allocated-column evidence, unknown recovery, and top-N omissions |
+| `storage_growth.py` | `python storage_growth.py <csv> --captured-at <local ISO timestamp>` | Grouped read-only footprint and file recency; optional earlier export comparison measures indexed logical change, never recovery |
 | `file_audit.py` | `python file_audit.py --known-folder Documents --output <new.json>` | Bounded metadata-only selected-folder audit, redirection/overlap/identity handling; no delete mode |
 | `path_evidence.ps1` | Dot-source from scanner/validator | Complete bounded logical-size/freshness metadata with descendant link veto |
 | `maintenance.ps1` | `pwsh -File maintenance.ps1 -Action ScanLogs -OutputPath <new.json>` | Exact old log evidence; approved guarded CleanLogs/Components and supported Analyze in an already elevated trusted worker |
