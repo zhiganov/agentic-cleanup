@@ -23,6 +23,7 @@ class WorktreeReview(unittest.TestCase):
             LIST, STATUS, "unregistered folders", "clean merged batch",
             "merge-base --is-ancestor", "exact checkout head", "A pushed branch",
             "durable retained local branch or tag", "open handles", "incoming",
+            "junction or other reparse point", "hold a linked `node_modules` directory",
             "Hold providers while borrowers exist", "outside `all`", "audit A,C",
             "Stop at the report in dry-run", "private restore list",
             "repeat all checks against the approved record", "Never force",

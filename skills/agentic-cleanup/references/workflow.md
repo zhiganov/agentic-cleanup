@@ -627,7 +627,8 @@ repositories and candidates when one needs preservation or a size scan stops.
    separators; retain spaces and newlines. Use argument arrays, never evaluate
    output as shell input. Protect the primary checkout, bare repositories, locked
    entries, explicit keeps and out-of-scope paths. Compare immediate entries in
-   known containers (including `.worktrees`) against registrations. Report missing
+   known containers (including `.worktrees` and `.claude/worktrees`) against
+   registrations. Report missing
    or prunable registrations and unregistered folders, even empty ones, separately
    for review. A standalone clone is independent. Never prune, unlock or delete
    these by folder name. Do not expand scope through registry paths or links.
@@ -668,6 +669,9 @@ dirty checkouts before reporting the clean merged batch.
   reflog or remote-tracking ref alone cannot preserve it.
 - From outside targets check current sessions, process working directories,
   command references, open handles, watchers and configured runtime consumers.
+  On Windows use the existing live-path checks and hold any checkout containing
+  a junction or other reparse point. On every platform hold a linked
+  `node_modules` directory; never unlink it as part of worktree removal.
   Check **incoming** dependencies from other checkouts including the primary,
   dirty and unselected ones: compare resolved symlink/junction destinations and
   configured paths against the checkout and its descendants (e.g. borrowed
