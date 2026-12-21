@@ -612,6 +612,95 @@ Scan all applicable categories below **in a single batch of parallel tool calls*
 
 ---
 
+### Batch Git worktree review
+
+**Discover before reporting.** In ordinary cleanup, including `--dry-run`, check
+for Git (`command -v git` on Unix, `Get-Command git` on Windows). Use trusted
+repositories found in the scoped workspace inventory, including hidden worktree
+containers and repositories identified by a saved size ranking. Deduplicate by
+Git common directory. Bound operations by time and entries; report missing tools,
+unreadable registries, cutoffs and counts by disposition. Continue independent
+repositories and candidates when one needs preservation or a size scan stops.
+
+1. Run `git --no-optional-locks -C "$repo" worktree list --porcelain -z` once
+   per repository for discovery. Parse bytes as NUL fields with empty record
+   separators; retain spaces and newlines. Use argument arrays, never evaluate
+   output as shell input. Protect the primary checkout, bare repositories, locked
+   entries, explicit keeps and out-of-scope paths. Compare immediate entries in
+   known containers (including `.worktrees` and `.claude/worktrees`) against
+   registrations. Report missing
+   or prunable registrations and unregistered folders, even empty ones, separately
+   for review. A standalone clone is independent. Never prune, unlock or delete
+   these by folder name. Do not expand scope through registry paths or links.
+2. Prioritize large groups using dated indexed or saved sizes. **Fallback:** use
+   bounded native per-checkout measurements where available; leave missing sizes
+   unknown. Do not restart a stopped scan. Show aggregate allocation separately
+   from unique recovery; exclude overlapping dependency/build rows from totals
+   and selections. No age or individual hotspot cutoff for discovery.
+
+**Classify every linked checkout.** Require all checks below. Keep exceptions
+with reasons in a separate informational list; do not wait for decisions on
+dirty checkouts before reporting the clean merged batch.
+
+- Verify the exact directory identity, top level, common directory, full HEAD
+  and branch against the registry. Hold replacements, linked ancestors, nested
+  mounts/repositories, submodules, in-progress Git operations, sparse or hidden
+  index changes (including assume-unchanged or skip-worktree), and uncertain
+  ownership or unfinished work. Check worktree-specific Git metadata for local
+  configuration, private refs or history that would disappear with removal.
+  Require evidence the task finished (e.g. a matching merged PR or confirmed
+  retirement); a fresh checkout starting at the integration tip also passes
+  ancestry. Record last activity and its source, never infer disuse from age.
+- Run `git --no-optional-locks -C "$wt" status --porcelain=v1 -z --untracked-files=all --ignored=matching --ignore-submodules=none`.
+  Hold staged, unstaged, conflicted and untracked files. Inspect ignored entries
+  by metadata, including contents of collapsed ignored directories without
+  following links. Only proven regenerable outputs with known rebuild steps
+  qualify. Protect local settings, secrets, plans, test evidence, private data
+  and unknowns. Clean status alone cannot protect ignored files from Git removal.
+  Keep preservation and verified private backup decisions separate.
+- Identify the intended integration branch and its verified current tip. Use
+  `git -C "$repo" merge-base --is-ancestor "$head" "$tip"` (success required
+  for ancestry). For a squash or rebase without ancestry, require trusted merged
+  PR evidence matching repository, base and exact checkout head, with the landed
+  commit reachable from that tip. A pushed branch, closed PR, reused branch name
+  or stale remote tip is insufficient. Hold missing or ambiguous evidence.
+  Verify the local branch still points at HEAD; for detached HEAD require a
+  durable retained local branch or tag containing the commit. A restore list,
+  reflog or remote-tracking ref alone cannot preserve it.
+- From outside targets check current sessions, process working directories,
+  command references, open handles, watchers and configured runtime consumers.
+  On Windows use the existing live-path checks and hold any checkout containing
+  a junction or other reparse point. On every platform hold a linked
+  `node_modules` directory; never unlink it as part of worktree removal.
+  Check **incoming** dependencies from other checkouts including the primary,
+  dirty and unselected ones: compare resolved symlink/junction destinations and
+  configured paths against the checkout and its descendants (e.g. borrowed
+  `node_modules` or environments). Inspect link metadata without walking targets.
+  Hold providers while borrowers exist, even if both look removable. Reassess
+  after borrowers are gone; newly eligible providers need fresh selection.
+  Active use, broken or ambiguous references and incomplete checks veto affected
+  candidates. Never stop holders or change links to make a checkout eligible.
+
+**Select and refresh.** In Expanded audit give each eligible checkout a unique
+letter ID (continue with AA, AB, … after Z). Show every selectable item
+outside `all`, with exact path, repository, branch or detached state, full SHA,
+merge proof, size basis and rebuild cost. Allow one exact batch selection such
+as `audit A,C`. Never infer approval from counts, a parent path or cache choices.
+Stop at the report in dry-run. Before removal save and verify a durable private
+restore list outside targets and scratch with the selected identities, paths,
+heads, retained refs and rebuild steps. Apply Step 6 accounting and policy.
+
+Immediately before each selected removal, refresh the registry and repeat all
+checks against the approved record. Skip changed, absent or uncertain entries;
+never substitute another path. Where permitted, run only
+`git -C "$repo" worktree remove -- "$wt"` from the retained repository.
+Never force, delete branches, clear edits or fall back to filesystem deletion.
+If policy lacks a permitted executor, report manual-required. Record each
+outcome; verify directory and registration absence, retained refs and commits,
+primary checkout and surviving dependencies. Stop on unexpected damage or
+uncertain removal. Report skipped and failed items separately from verified
+removals and Step 7 signed same-filesystem space changes.
+
 ### First-scan runtime and cache inventory
 
 For ordinary cleanup and `--dry-run`, complete this bounded inventory before the
@@ -1746,11 +1835,12 @@ installed-version maintenance is not authorized by a cache report or selection.
 
 Otherwise, ask the user:
 
-> Which categories to clean? Enter numbers (e.g., `1,2,3`), `all`, or `none` to cancel.
+> Which items should I clean? Enter category numbers, `all` for numbered categories only, `audit A,C` for specific Expanded audit items, or `none` to cancel.
 
 Wait for user response. Parse their selection:
 - Specific numbers: clean only those categories
-- `all`: clean everything in the report
+- `all`: clean only numbered curated categories
+- `audit A,C`: select only the displayed Expanded audit letters A and C
 - `none`: cancel, do not delete anything
 
 `all` covers only the numbered curated-category table. Expanded-audit letters
@@ -1836,6 +1926,7 @@ distinct evidence. An empty/missing result does not prove elevation was declined
 
 | Category | Clean Command |
 |----------|--------------|
+| Stale worktrees (Expanded audit only) | Follow **Batch Git worktree review** including restore and refresh gates; only `git -C "$repo" worktree remove -- "$wt"` where permitted |
 | Squirrel old versions | `rm -rf <each old app-* directory path>` |
 | node_modules (inactive) | `rm -rf <each inactive project>/node_modules` |
 | npm cache | `npm cache clean --force` for `_cacache`; `scrub.ps1`/`find -delete` only for exact stale `_npx` children after age, canonical-parent, and refreshed liveness validation |
