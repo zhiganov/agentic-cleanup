@@ -61,6 +61,14 @@ This entry point governs safety, selection, accounting, and newer helper usage.
   cache actions while the user's much larger reported usage remains unexplained;
   name any unresolved/inaccessible/budget-limited share instead of claiming a
   complete answer. A narrow request stays within its selected folders.
+- Before the first ordinary report (including `--dry-run`), follow **Batch Git
+  worktree review** in the reference for discovered workspace repositories.
+  Use Git registries even if sizing stopped. Rank by available size evidence;
+  review clean merged checkouts together while handling preservation cases
+  separately. Keep narrow audits and `--structured-preview` scoped as requested.
+  Only offer exact Expanded audit items outside `all`. Recheck merge evidence,
+  retained refs, ignored data, live use and incoming dependencies before each
+  approved non-forced Git removal.
 - For ordinary macOS discovery (including dry-run), read **macOS committed
   discovery** in the reference and run the verified Python adapter once under a
   hard external 60-second timeout instead of inventing per-run filesystem/process
